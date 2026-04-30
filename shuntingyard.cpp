@@ -1,9 +1,10 @@
 #include <iostream>
 #include <string>
+#include <sstream>
 
 using namespace std;
 
-// the node class: handles tree pointers and linked list pointers
+// The Node class: handles Tree pointers AND Linked List pointers
 struct Node {
     string data;
     Node *left, *right; // For the Tree
@@ -38,6 +39,7 @@ struct Stack {
     }
 };
 
+// Queue implementation using a Linked List
 struct Queue {
     Node *front = nullptr, *rear = nullptr;
 
@@ -61,9 +63,12 @@ struct Queue {
         return val;
     }
 
-    bool isEmpty() { return front == nullptr; }
+    bool isEmpty() {
+        return front == nullptr;
+    }
 };
 
+// Helper to determine operator precedence
 int getPrecedence(string op) {
     if (op == "^") return 3;
     if (op == "*" || op == "/") return 2;
@@ -71,14 +76,14 @@ int getPrecedence(string op) {
     return 0;
 }
 
-void shuntingYard(string expression, Queue& output) {
+void shuntingYard(string infix, Queue& output) {
     Stack ops;
-    stringstream ss(expression);
+    stringstream ss(infix);
     string token;
 
     while (ss >> token) {
         if (isdigit(token[0])) {
-            output.enqueue(token);
+            output.enqueue(token); // Operands go to queue
         } else if (token == "(") {
             ops.push(new Node(token));
         } else if (token == ")") {
@@ -87,6 +92,7 @@ void shuntingYard(string expression, Queue& output) {
             }
             ops.pop(); // Remove the "("
         } else {
+            // Operator logic
             while (!ops.isEmpty() && getPrecedence(ops.peek()->data) >= getPrecedence(token)) {
                 output.enqueue(ops.pop()->data);
             }
@@ -105,7 +111,8 @@ Node* buildTree(Queue& postfix) {
         Node* newNode = new Node(val);
 
         if (!isdigit(val[0])) { // It's an operator
-            newNode->right = treeStack.pop(); // Right child first
+            // Operators take two operands from stack as children
+            newNode->right = treeStack.pop(); // Right child first (Stack is LIFO)
             newNode->left = treeStack.pop();
         }
         treeStack.push(newNode);
@@ -114,7 +121,47 @@ Node* buildTree(Queue& postfix) {
 }
 
 
+void printPrefix(Node* root) {
+    if (!root) return;
+    cout << root->data << " ";
+    printPrefix(root->left);
+    printPrefix(root->right);
+}
+
+void printInfix(Node* root) {
+    if (!root) return;
+    if (root->left) cout << "( ";
+    printInfix(root->left);
+    cout << root->data << " ";
+    printInfix(root->right);
+    if (root->right) cout << ") ";
+}
+
+void printPostfix(Node* root) {
+    if (!root) return;
+    printPostfix(root->left);
+    printPostfix(root->right);
+    cout << root->data << " ";
+}
+
 int main() {
-    cout << "Step 1: Stack and Node initialized." << endl;
+    string input;
+    Queue postfixQueue;
+
+    cout << "Enter expression (spaces between each token): ";
+    getline(cin, input);
+
+    // 1. Convert to Postfix
+    shuntingYard(input, postfixQueue);
+    
+    // 2. Build Tree (Note: buildTree consumes the queue)
+    Node* treeRoot = buildTree(postfixQueue);
+
+    // 3. Recursive Outputs
+    cout << "\nPrefix:  "; printPrefix(treeRoot);
+    cout << "\nInfix:   "; printInfix(treeRoot);
+    cout << "\nPostfix: "; printPostfix(treeRoot);
+    cout << endl;
+
     return 0;
 }
