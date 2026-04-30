@@ -38,6 +38,40 @@ struct Stack {
     }
 };
 
+struct Queue {
+    Node *front = nullptr, *rear = nullptr;
+
+    void enqueue(string val) {
+        Node* newNode = new Node(val);
+        if (!rear) {
+            front = rear = newNode;
+            return;
+        }
+        rear->next = newNode;
+        rear = newNode;
+    }
+
+    string dequeue() {
+        if (!front) return "";
+        Node* temp = front;
+        string val = temp->data;
+        front = front->next;
+        if (!front) rear = nullptr;
+        delete temp;
+        return val;
+    }
+
+    bool isEmpty() { return front == nullptr; }
+};
+
+int getPrecedence(string op) {
+    if (op == "^") return 3;
+    if (op == "*" || op == "/") return 2;
+    if (op == "+" || op == "-") return 1;
+    return 0;
+}
+
+
 int main() {
     cout << "Step 1: Stack and Node initialized." << endl;
     return 0;
