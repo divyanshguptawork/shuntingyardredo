@@ -71,6 +71,33 @@ int getPrecedence(string op) {
     return 0;
 }
 
+void shuntingYard(string expression, Queue& output) {
+    Stack ops;
+    stringstream ss(expression);
+    string token;
+
+    while (ss >> token) {
+        if (isdigit(token[0])) {
+            output.enqueue(token);
+        } else if (token == "(") {
+            ops.push(new Node(token));
+        } else if (token == ")") {
+            while (!ops.isEmpty() && ops.peek()->data != "(") {
+                output.enqueue(ops.pop()->data);
+            }
+            ops.pop(); // Remove the "("
+        } else {
+            while (!ops.isEmpty() && getPrecedence(ops.peek()->data) >= getPrecedence(token)) {
+                output.enqueue(ops.pop()->data);
+            }
+            ops.push(new Node(token));
+        }
+    }
+    while (!ops.isEmpty()) {
+        output.enqueue(ops.pop()->data);
+    }
+}
+
 
 int main() {
     cout << "Step 1: Stack and Node initialized." << endl;
