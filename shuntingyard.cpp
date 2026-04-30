@@ -98,6 +98,21 @@ void shuntingYard(string expression, Queue& output) {
     }
 }
 
+Node* buildTree(Queue& postfix) {
+    Stack treeStack;
+    while (!postfix.isEmpty()) {
+        string val = postfix.dequeue();
+        Node* newNode = new Node(val);
+
+        if (!isdigit(val[0])) { // It's an operator
+            newNode->right = treeStack.pop(); // Right child first
+            newNode->left = treeStack.pop();
+        }
+        treeStack.push(newNode);
+    }
+    return treeStack.pop();
+}
+
 
 int main() {
     cout << "Step 1: Stack and Node initialized." << endl;
